@@ -33,7 +33,7 @@ jobs:
           context: .
           push: true
           provenance: false
-          tags: ghcr.io/${{ steps.owner.outputs.name }}/pizza-bot:latest
+          tags: ghcr.io/${{ steps.owner.outputs.name }}/pizza_bot_async:latest
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.description=Pizza Telegram Bot
