@@ -11,6 +11,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
 
     steps:
       - name: Checkout repository
@@ -32,4 +33,5 @@ jobs:
         with:
           context: .
           push: true
+          provenance: false
           tags: ghcr.io/${{ steps.owner.outputs.name }}/pizza-bot:latest
