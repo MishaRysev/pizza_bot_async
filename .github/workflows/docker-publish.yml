@@ -2,7 +2,7 @@ name: Build and Push Docker Image
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "main" ]
   workflow_dispatch:
 
 jobs:
@@ -32,4 +32,4 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/${{ steps.owner.outputs.name }}/pizza_bot_async:latest
+          tags: ghcr.io/${{ steps.owner.outputs.name }}/pizza-bot:latest
