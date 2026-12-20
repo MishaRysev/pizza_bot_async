@@ -1,0 +1,72 @@
+import logging
+from typing import Any, Dict, List, Optional
+
+import requests
+
+from bot.messenger import Messenger
+from config import TELEGRAM_BASE_URL, TELEGRAM_TOKEN
+
+logger = logging.getLogger(__name__)
+
+
+class TelegramMessenger(Messenger):
+    def __init__(self) -> None:
+        if not TELEGRAM_TOKEN:
+            raise RuntimeError("TELEGRAM_TOKEN environment variable is required")
+        self._base_url = TELEGRAM_BASE_URL.rstrip("/")
+
+    def _call_api(
+        self,
+        method: str,
+        payload: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        url = f"{self._base_url}/bot{TELEGRAM_TOKEN}/{method}"
+        try:
+            response = requests.post(url, json=payload or {}, timeout=120)
+            response.raise_for_status()
+            return response.json()
+        except requests.RequestException as exc:
+            logger.error("Ошибка при вызове метода %s: %s", method, exc)
+            raise
+
+    def send_message(
+        self,
+        chat_id: int,
+        text: str,
+        reply_markup: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        payload: Dict[str, Any] = {"chat_id": chat_id, "text": text}
+        if reply_markup is not None:
+            payload["reply_markup"] = reply_markup
+        return self._call_api("sendMessage", payload)
+
+    def delete_message(self, chat_id: int, message_id: int) -> Dict[str, Any]:
+        return self._call_api(
+            "deleteMessage",
+            {"chat_id": chat_id, "message_id": message_id},
+        )
+
+    def answer_callback_query(self, callback_query_id: str) -> Dict[str, Any]:
+        return self._call_api(
+            "answerCallbackQuery",
+            {"callback_query_id": callback_query_id},
+        )
+
+    def get_updates(
+        self,
+        offset: int,
+        timeout: int = 30,
+        limit: int = 100,
+        allowed_updates: Optional[List[str]] = None,
+    ) -> List[Dict[str, Any]]:
+        payload: Dict[str, Any] = {
+            "offset": offset,
+            "timeout": timeout,
+            "limit": limit,
+        }
+        if allowed_updates is not None:
+            payload["allowed_updates"] = allowed_updates
+        response = self._call_api("getUpdates", payload)
+        if not response.get("ok"):
+            return []
+        return response.get("result", [])
