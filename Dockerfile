@@ -1,6 +1,7 @@
 FROM python:3.11-slim
 
-LABEL org.opencontainers.image.source="https://github.com/MishaRysev/pizza_bot_async"
+ARG GITHUB_REPOSITORY=MishaRysev/pizza_bot
+LABEL org.opencontainers.image.source="https://github.com/${GITHUB_REPOSITORY}"
 
 WORKDIR /app
 
